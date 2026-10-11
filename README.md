@@ -138,6 +138,7 @@ const styles = StyleSheet.create({
 | `info` | `string` | Informational status color |
 | `warning` | `string` | Warning status color |
 | `error` | `string` | Error status color |
+| `danger` | `string` | Destructive action red |
 | `custom` | `Record<string, string>` | Custom app-specific tokens |
 
 ## License
