@@ -2,29 +2,41 @@
 
 Dynamic theme management and theming system for Expo and React Native applications. Supports light, dark, and system themes with full TypeScript type safety and customizable color tokens.
 
-## Installation & Peer Dependencies
+---
+
+## Peer Dependencies
+
+All of the following peer dependencies must be installed in the consuming project:
+- `react`: `*`
+- `react-native`: `*`
+
+---
+
+## Installation
 
 ```bash
 yarn add @codexporer.io/expo-app-theme
 ```
 
-Peer dependencies:
-- `react` (`*`)
-- `react-native` (`*`)
+---
 
 ## Quick Start
 
-### 1. Define or Use a Theme Configuration
+### 1. Mount `ThemeProvider` at Application Root
 
-You can use the built-in `defaultThemeConfig` or create custom themes with `createAppTheme()`:
+Use the pre-packaged `defaultThemeConfig` or supply a custom configuration:
 
 ```tsx
 import React from 'react';
-import { ThemeProvider, defaultThemeConfig } from '@codexporer.io/expo-app-theme';
+import {
+  ThemeProvider,
+  defaultThemeConfig,
+  AppTheme
+} from '@codexporer.io/expo-app-theme';
 
 export function App() {
   return (
-    <ThemeProvider themeConfig={defaultThemeConfig}>
+    <ThemeProvider theme={AppTheme.System} themeConfig={defaultThemeConfig}>
       {/* App components */}
     </ThemeProvider>
   );
@@ -33,8 +45,10 @@ export function App() {
 
 ### 2. Custom Theme Configuration
 
+Use `createAppTheme()` to define custom light and dark color palettes:
+
 ```tsx
-import { createAppTheme } from '@codexporer.io/expo-app-theme';
+import { createAppTheme, type AppThemeColors } from '@codexporer.io/expo-app-theme';
 
 export const myThemeConfig = createAppTheme({
   lightColors: {
@@ -55,6 +69,7 @@ export const myThemeConfig = createAppTheme({
     info: '#01579B',
     warning: '#f59e0b',
     error: '#ef4444',
+    danger: '#ef4444',
     custom: {}
   },
   darkColors: {
@@ -75,6 +90,7 @@ export const myThemeConfig = createAppTheme({
     info: '#38bdf8',
     warning: '#fbbf24',
     error: '#f87171',
+    danger: '#f87171',
     custom: {}
   }
 });
@@ -104,42 +120,72 @@ const styles = StyleSheet.create({
 });
 ```
 
+---
+
 ## API Reference
 
 ### `AppTheme` (Enum)
-- `AppTheme.System = 'system'`
-- `AppTheme.Light = 'light'`
-- `AppTheme.Dark = 'dark'`
+```typescript
+export enum AppTheme {
+  System = 'system',
+  Light = 'light',
+  Dark = 'dark',
+}
+```
 
-### Functions & Exports
-- `ThemeProvider`: Context provider taking `themeConfig` and optional `theme` (`AppTheme`).
-- `useAppTheme()`: Hook returning the current `AppThemeColors`.
-- `createAppTheme(config)`: Helper to construct and validate `AppThemeConfig`.
-- `defaultThemeConfig`: Pre-configured light and dark theme configuration.
-- `getLabelForAppTheme(theme)`: Returns `'System'`, `'Light'`, or `'Dark'`.
+### Functions & Components
+
+#### `<ThemeProvider />`
+Context provider resolving active system/light/dark color scheme. Automatically listens to system appearance changes via `useColorScheme()`.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `theme` | `AppTheme` | `AppTheme.System` | Selected theme mode (`System`, `Light`, or `Dark`) |
+| `themeConfig` | `AppThemeConfig` | *Required* | Theme configuration containing `lightColors` and `darkColors` |
+| `children` | `React.ReactNode` | *Required* | Child component tree |
+
+#### `useAppTheme(): AppThemeColors`
+Hook returning active `AppThemeColors`. Throws `Error('useAppTheme must be used within a ThemeProvider')` if invoked outside `<ThemeProvider>`.
+
+#### `createAppTheme(config: { lightColors?: AppThemeColors; darkColors?: AppThemeColors }): AppThemeConfig`
+Helper factory returning `{ lightColors, darkColors }`.
+
+#### `defaultThemeConfig: AppThemeConfig`
+Pre-packaged complete theme configuration with light and dark semantic color tokens.
+
+#### `getLabelForAppTheme(theme: AppTheme): string`
+Returns user-facing label string:
+- `AppTheme.System` $\rightarrow$ `'System'`
+- `AppTheme.Light` $\rightarrow$ `'Light'`
+- `AppTheme.Dark` $\rightarrow$ `'Dark'`
+
+---
 
 ### `AppThemeColors` Tokens
+
 | Token | Type | Description |
 | :--- | :--- | :--- |
 | `variant` | `'light' \| 'dark'` | Active color mode variant |
 | `primary` | `string` | Primary branding color |
-| `accent` | `string` | Accent color |
+| `accent` | `string` | Accent highlight color |
 | `background` | `string` | Screen background color |
 | `surface` | `string` | Card / dialog surface color |
 | `surfaceSecondary` | `string` | Secondary surface background |
 | `text` | `string` | Main text color |
-| `border` | `string` | Border / divider color |
-| `placeholder` | `string` | Placeholder text / icon color |
-| `appbarBackground` | `string` | Navigation / top header background |
+| `border` | `string` | Border and divider stroke color |
+| `placeholder` | `string` | Placeholder text and inactive icon color |
+| `appbarBackground` | `string` | Navigation and top header background |
 | `inputBackground` | `string` | Text input background color |
 | `inputText` | `string` | Text input font color |
-| `overlay` | `string` | Modal backdrop color |
+| `overlay` | `string` | Modal backdrop overlay color |
 | `shadow` | `string` | Drop shadow color |
 | `info` | `string` | Informational status color |
 | `warning` | `string` | Warning status color |
 | `error` | `string` | Error status color |
 | `danger` | `string` | Destructive action red |
-| `custom` | `Record<string, string>` | Custom app-specific tokens |
+| `custom` | `{ [key: string]: string; }` | Extensible key-value dictionary for app-specific color tokens |
+
+---
 
 ## License
 

@@ -10,6 +10,14 @@ description: Instructions and guidelines for using @codexporer.io/expo-app-theme
 
 ---
 
+## Peer Dependencies
+
+All peer dependencies must be installed in the consuming project:
+- `react`: `*`
+- `react-native`: `*`
+
+---
+
 ## When to Use
 - Styling all React Native components and views across the app.
 - Dynamically responding to device dark mode switches.
@@ -74,6 +82,40 @@ const styles = StyleSheet.create({
 
 ## API Reference
 
+### Enums
+- **`AppTheme`**:
+  - `System = 'system'`
+  - `Light = 'light'`
+  - `Dark = 'dark'`
+
+### Functions & Components
+
+#### `<ThemeProvider />`
+Context provider resolving active system/light/dark color scheme. Automatically listens to system appearance changes via React Native's `useColorScheme()`.
+
+| Prop | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `theme` | `AppTheme` | `AppTheme.System` | Selected theme mode (`System`, `Light`, or `Dark`) |
+| `themeConfig` | `AppThemeConfig` | *Required* | Theme configuration containing `lightColors` and `darkColors` |
+| `children` | `React.ReactNode` | *Required* | Child component tree |
+
+#### `useAppTheme(): AppThemeColors`
+Hook returning active `AppThemeColors`. Throws `Error('useAppTheme must be used within a ThemeProvider')` if invoked outside `<ThemeProvider>`.
+
+#### `createAppTheme(config: { lightColors?: AppThemeColors; darkColors?: AppThemeColors }): AppThemeConfig`
+Helper factory returning `{ lightColors, darkColors }`.
+
+#### `defaultThemeConfig: AppThemeConfig`
+Pre-packaged complete theme configuration with light and dark semantic color tokens.
+
+#### `getLabelForAppTheme(theme: AppTheme): string`
+Returns user-facing label string:
+- `AppTheme.System` $\rightarrow$ `'System'`
+- `AppTheme.Light` $\rightarrow$ `'Light'`
+- `AppTheme.Dark` $\rightarrow$ `'Dark'`
+
+---
+
 ### `AppThemeColors` Tokens
 
 | Token | Type | Description |
@@ -96,12 +138,7 @@ const styles = StyleSheet.create({
 | `warning` | `string` | Warning accent |
 | `error` | `string` | Error highlight |
 | `danger` | `string` | Destructive action red |
-
-### Enums
-- **`AppTheme`**:
-  - `System = 'system'`
-  - `Light = 'light'`
-  - `Dark = 'dark'`
+| `custom` | `{ [key: string]: string; }` | Extensible key-value dictionary for app-specific color tokens |
 
 ---
 
