@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { createContext, useContext, useMemo } from "react";
 import { useColorScheme } from "react-native";
 
 export enum AppTheme {
@@ -117,14 +117,10 @@ export function ThemeProvider({
   children: React.ReactNode;
 }) {
   const systemColorScheme = useColorScheme();
-  const [colors, setColors] = useState<AppThemeColors>(() =>
-    getResolvedColors(theme, systemColorScheme, themeConfig)
+  const colors = useMemo(
+    () => getResolvedColors(theme, systemColorScheme, themeConfig),
+    [theme, systemColorScheme, themeConfig]
   );
-
-  useEffect(() => {
-    if (!themeConfig) return;
-    setColors(getResolvedColors(theme, systemColorScheme, themeConfig));
-  }, [theme, systemColorScheme, themeConfig]);
 
   return (
     <ThemeContext.Provider value={colors}>
